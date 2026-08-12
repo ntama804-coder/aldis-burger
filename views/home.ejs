@@ -1,0 +1,160 @@
+<%- include('partials/header', { currentPage: 'home' }) %>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-pattern"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-tag">🔥 Jakarta's #1 Smash Burger</div>
+      <h1 class="hero-title">
+        BOLD.
+        <span class="accent">JUICY.</span>
+        CRISPY.
+      </h1>
+      <p class="hero-subtitle">
+        Aldis Burger Cempaka putih rotinya lembut daging nya Juicy lucy Mahalini Rizky febian Nina Feast Hindia bisa pesen online atau datang langsung
+      </p>
+      <div class="hero-actions">
+        <a href="/menu" class="btn btn-primary btn-lg">
+           Lihat Menu
+        </a>
+        <a href="/order" class="btn btn-outline btn-lg">
+          Order Sekarang
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-number">6+</div>
+          <div class="stat-label">Pilihan Menu</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">4.9★</div>
+          <div class="stat-label">Rating</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">2rb+</div>
+          <div class="stat-label">Pelanggan Puas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <img src="/images/Burger hero-Photoroom.png" alt="Delicious Burger">
+  </div>
+  <div class="hero-badge">
+    <span class="badge-number">100%</span>
+    <span>BEEF</span>
+    <span>FRESH</span>
+  </div>
+</section>
+
+<!-- FEATURED MENU -->
+<section class="section">
+  <div class="container">
+    <div class="section-header animate-in">
+      <div class="section-tag">Menu Unggulan</div>
+      <h2 class="section-title">PILIHAN <span class="text-yellow">TERBAIK</span></h2>
+      <p class="section-subtitle">Tiga burger paling dicari pelanggan setia kami</p>
+    </div>
+    <div class="cards-grid">
+      <% featured.forEach((burger, i) => { %>
+      <div class="burger-card animate-in" style="transition-delay: <%= i * 0.1 %>s">
+        <div class="card-image-wrap">
+          <img src="<%= burger.image %>" alt="<%= burger.name %>" class="burger-card-image">
+          <div class="card-tag"><%= burger.tag %></div>
+        </div>
+        <div class="card-body">
+          <div class="card-category"><%= burger.category %></div>
+          <h3 class="card-name"><%= burger.name %></h3>
+          <p class="card-desc"><%= burger.description %></p>
+          <div class="card-meta">
+            <div>
+              <div class="card-price">Rp <%= burger.price.toLocaleString('id-ID') %></div>
+              <div class="card-calories"><%= burger.calories %> kal</div>
+            </div>
+            <button class="card-add-btn"
+              data-id="<%= burger.id %>"
+              data-name="<%= burger.name %>"
+              data-price="<%= burger.price %>"
+              data-image="<%= burger.image %>"
+              title="Tambah ke keranjang">
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <div style="text-align: center; margin-top: 48px;" class="animate-in">
+      <a href="/menu" class="btn btn-outline btn-lg">Lihat Semua Menu →</a>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US STRIP -->
+<section style="background: var(--dark); padding: 48px 0; border-top: 1px solid var(--dark-border); border-bottom: 1px solid var(--dark-border);">
+  <div class="container">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; text-align: center;">
+      <div class="animate-in">
+        <div style="font-size: 40px; margin-bottom: 12px;">🥩</div>
+        <h4 style="font-size: 18px; margin-bottom: 6px;">Daging 100% Segar</h4>
+        <p style="color: var(--gray); font-size: 14px;">Tanpa frozen, digiling setiap pagi</p>
+      </div>
+      <div class="animate-in">
+        <div style="font-size: 40px; margin-bottom: 12px;">⚡</div>
+        <h4 style="font-size: 18px; margin-bottom: 6px;">Cepat & Panas</h4>
+        <p style="color: var(--gray); font-size: 14px;">Siap dalam 10 menit setelah order</p>
+      </div>
+      <div class="animate-in">
+        <div style="font-size: 40px; margin-bottom: 12px;">🏆</div>
+        <h4 style="font-size: 18px; margin-bottom: 6px;">Best in Jakarta</h4>
+        <p style="color: var(--gray); font-size: 14px;">Rating 4.9/5 dari 2000+ review</p>
+      </div>
+      <div class="animate-in">
+        <div style="font-size: 40px; margin-bottom: 12px;">💛</div>
+        <h4 style="font-size: 18px; margin-bottom: 6px;">Saus Secret</h4>
+        <p style="color: var(--gray); font-size: 14px;">Resep rahasia yang bikin ketagihan</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section testimonials-bg">
+  <div class="container">
+    <div class="section-header animate-in">
+      <div class="section-tag">Testimoni</div>
+      <h2 class="section-title">KATA <span class="text-yellow">MEREKA</span></h2>
+      <p class="section-subtitle">Ribuan pelanggan sudah merasakan kelezatannya</p>
+    </div>
+    <div class="testimonials-grid">
+      <% testimonials.forEach((t, i) => { %>
+      <div class="testimonial-card animate-in" style="transition-delay: <%= i * 0.1 %>s">
+        <div class="stars">
+          <% for(let s = 0; s < t.rating; s++) { %>★<% } %>
+        </div>
+        <p class="testimonial-text">"<%= t.comment %>"</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><%= t.name.charAt(0) %></div>
+          <div>
+            <div class="author-name"><%= t.name %></div>
+            <div class="author-location">📍 <%= t.location %></div>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-strip">
+  <div class="container">
+    <h2>LAPAR? <span>ORDER SEKARANG!</span></h2>
+    <p>Siap antar ke lokasi kamu. Fast & fresh.</p>
+    <a href="/order" class="btn btn-primary btn-lg">🛒 Pesan Sekarang</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

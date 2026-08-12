@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang='id'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title><%= title %></title>
+  <meta name='description' content='Aldi''s Burger - Burger Smash Terbaik di Jakarta. Daging segar, rasa bold, harga worth it.'>
+  <link rel='preconnect' href='https://fonts.googleapis.com'>
+  <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+  <link href='https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,400&family=Barlow:wght@400;500;600&display=swap' rel='stylesheet'>
+  <link rel='stylesheet' href='/css/style.css'>
+  <link rel='icon' href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍔</text></svg>'>
+</head>
+<body>
+
+<nav class='navbar'>
+  <div class='container'>
+    <div class='navbar-inner'>
+      <a href='/' class='navbar-logo'>
+        <span class='logo-icon'> 🍔 </span>
+        Aldi's <span>Burger</span>
+      </a>
+
+      <ul class='nav-links' id='nav-links'>
+        <li><a href='/' class='<%= typeof currentPage !== "undefined" && currentPage === "home" ? "active" : "" %>'>Home</a></li>
+        <li><a href='/menu' class='<%= typeof currentPage !== "undefined" && currentPage === "menu" ? "active" : "" %>'>Menu</a></li>
+        <% if (isLoggedIn && user && user.role === 'admin') { %>
+          <li><a href='/admin' style='color: #FFD600; font-weight: bold;'>Admin Panel</a></li>
+        <% } %>
+        <% if (isLoggedIn) { %>
+          <li><a href='/logout'>Logout (<%= user.username %>)</a></li>
+        <% } else { %>
+          <li><a href='/login' class='<%= typeof currentPage !== "undefined" && currentPage === "login" ? "active" : "" %>'>Login</a></li>
+        <% } %>
+        <li>
+          <a href='/order' class='nav-cta cart-badge'>
+             Order
+            <span class='badge cart-count' style='display:none;'>0</span>
+          </a>
+        </li>
+      </ul>
+
+      <button class='menu-toggle' id='menu-toggle' aria-label='Toggle menu'>
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</nav>

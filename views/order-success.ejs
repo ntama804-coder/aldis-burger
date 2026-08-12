@@ -1,0 +1,50 @@
+<%- include('partials/header', { currentPage: '' }) %>
+
+<div class="success-container">
+  <div class="success-card animate-in">
+    <div class="success-icon">🎉</div>
+    <h1>PESANAN <span class="text-yellow">MASUK!</span></h1>
+    <p>Yeay! Pesananmu sudah kami terima. Tim kami akan segera memprosesnya dan menghubungimu via WhatsApp.</p>
+
+    <div class="order-id-box">
+      <div class="order-id-label">Nomor Order</div>
+      <div class="order-id-value">#<%= orderId %></div>
+    </div>
+
+    <div style="background: var(--dark); border: 1px solid var(--dark-border); border-radius: 8px; padding: 20px; margin: 20px 0; text-align: left;">
+      <div class="order-summary-line">
+        <span style="color: var(--gray);">Nama</span>
+        <span><%= name %></span>
+      </div>
+      <div class="order-summary-line">
+        <span style="color: var(--gray);">WhatsApp</span>
+        <span><%= phone %></span>
+      </div>
+      <div class="order-summary-line" style="border-bottom: none;">
+        <span style="color: var(--gray);">Alamat</span>
+        <span style="max-width: 200px; text-align: right; font-size: 13px;"><%= address %></span>
+      </div>
+      <% if (notes) { %>
+      <div class="order-summary-line" style="border-bottom: none; margin-top: 8px; border-top: 1px solid var(--dark-border); padding-top: 12px;">
+        <span style="color: var(--gray);">Catatan</span>
+        <span style="max-width: 200px; text-align: right; font-size: 13px; color: var(--yellow);"><%= notes %></span>
+      </div>
+      <% } %>
+      <div class="order-summary-line" style="border-bottom: none; margin-top: 8px; border-top: 1px solid var(--dark-border); padding-top: 12px; font-size: 16px; font-weight: bold;">
+        <span style="color: var(--yellow);">Total</span>
+        <span style="color: var(--yellow);">Rp <%= total ? total.toLocaleString('id-ID') : '0' %></span>
+      </div>
+    </div>
+
+    <p style="font-size: 14px; color: var(--gray); margin-bottom: 28px;">
+      Estimasi waktu: <strong style="color: var(--yellow);">30-45 menit</strong>
+    </p>
+
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      <a href="/" class="btn btn-outline">🏠 Balik ke Home</a>
+      <a href="/dashboard" class="btn btn-primary">📜 Lihat Detail Pemesanan</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

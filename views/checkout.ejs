@@ -1,0 +1,736 @@
+<%- include('partials/header', { currentPage: 'order' }) %>
+
+<style>
+  .checkout-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+
+  /* Progress Bar */
+  .progress-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 60px;
+    position: relative;
+  }
+
+  .progress-bar::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #ddd;
+    z-index: 0;
+    transform: translateY(-50%);
+  }
+
+  .progress-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .step-number {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
+    color: #999;
+  }
+
+  .step-number.completed {
+    background: #27ae60;
+    border-color: #27ae60;
+    color: white;
+  }
+
+  .step-number.completed::after {
+    content: '✓';
+    position: absolute;
+    font-size: 24px;
+  }
+
+  .step-number.active {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--dark);
+  }
+
+  .step-label {
+    font-weight: 600;
+    color: #666;
+  }
+
+  .step-label.completed {
+    color: #27ae60;
+  }
+
+  .step-label.active {
+    color: var(--yellow);
+  }
+
+  /* Main Content */
+  .checkout-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+
+  /* Left Side - Payment */
+  .payment-section {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+
+  .section-subtitle {
+    font-size: 14px;
+    color: #999;
+    margin-bottom: 24px;
+  }
+
+  /* Payment Method Options */
+  .payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .payment-option {
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .payment-option:hover {
+    border-color: var(--yellow);
+    background: rgba(255, 215, 0, 0.05);
+  }
+
+  .payment-option.active {
+    border-color: var(--yellow);
+    background: rgba(255, 215, 0, 0.08);
+  }
+
+  .payment-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--dark);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--yellow);
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .payment-info {
+    flex: 1;
+  }
+
+  .payment-name {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 4px;
+  }
+
+  .payment-desc {
+    font-size: 13px;
+    color: #999;
+  }
+
+  .payment-badge {
+    display: inline-block;
+    background: var(--dark);
+    color: var(--yellow);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+
+  .payment-radio {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #ddd;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .payment-option.active .payment-radio {
+    border-color: var(--yellow);
+  }
+
+  .payment-radio::after {
+    content: '';
+    width: 12px;
+    height: 12px;
+    background: var(--yellow);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .payment-option.active .payment-radio::after {
+    opacity: 1;
+  }
+
+  /* Card Form */
+  .card-form {
+    display: none;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #eee;
+  }
+
+  .card-form.active {
+    display: block;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-row.full {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+  }
+
+  .form-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .form-input-icon {
+    position: absolute;
+    right: 12px;
+    color: var(--yellow);
+    font-size: 20px;
+  }
+
+  .form-input-wrapper .form-input {
+    padding-right: 40px;
+  }
+
+  /* Right Side - Order Summary */
+  .summary-section {
+    display: sticky;
+    position: sticky;
+    top: 20px;
+  }
+
+  .summary-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+  }
+
+  .order-items {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .order-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .item-image {
+    width: 80px;
+    height: 80px;
+    background: #f0f0f0;
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+  }
+
+  .item-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .item-name {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 4px;
+  }
+
+  .item-category {
+    font-size: 12px;
+    color: var(--yellow);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .item-price {
+    color: var(--dark);
+    font-weight: 600;
+  }
+
+  .item-qty {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .qty-btn {
+    width: 24px;
+    height: 24px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .qty-btn:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  .qty-display {
+    min-width: 24px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  /* Promo Code */
+  .promo-section {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .promo-input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+
+  .promo-btn {
+    width: 36px;
+    height: 36px;
+    background: var(--yellow);
+    border: none;
+    border-radius: 6px;
+    color: var(--dark);
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .promo-btn:hover {
+    background: #ffc700;
+  }
+
+  /* Order Total */
+  .order-total {
+    margin-top: 24px;
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+
+  .total-row.final {
+    border-top: 2px solid #eee;
+    padding-top: 12px;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--yellow);
+  }
+
+  /* Terms */
+  .terms-section {
+    background: #fffacd;
+    border-left: 4px solid var(--yellow);
+    padding: 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .terms-section strong {
+    color: var(--dark);
+  }
+
+  /* Buttons */
+  .checkout-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 30px;
+  }
+
+  .btn {
+    padding: 14px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-secondary {
+    background: white;
+    color: var(--dark);
+    border: 2px solid #ddd;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--dark);
+    background: #f9f9f9;
+  }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: var(--dark);
+    grid-column: span 2;
+  }
+
+  .btn-primary:hover {
+    background: #ffc700;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+  }
+
+  @media (max-width: 768px) {
+    .checkout-content {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    .summary-section {
+      position: static;
+    }
+
+    .progress-step {
+      flex-direction: column;
+    }
+
+    .step-label {
+      font-size: 12px;
+    }
+
+    .checkout-buttons {
+      grid-template-columns: 1fr;
+    }
+
+    .btn-primary {
+      grid-column: span 1;
+    }
+  }
+</style>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Home</a> <span>›</span> Order <span>›</span> Checkout
+    </div>
+    <h1>CHECKOUT <span class="text-yellow">PESANAN</span></h1>
+  </div>
+</section>
+
+<div class="checkout-container">
+  <!-- Progress Bar -->
+  <div class="progress-bar">
+    <div class="progress-step">
+      <div class="step-number completed">
+        <span style="opacity: 0;">1</span>
+      </div>
+      <span class="step-label completed">Account</span>
+    </div>
+
+    <div class="progress-step">
+      <div class="step-number completed">
+        <span style="opacity: 0;">2</span>
+      </div>
+      <span class="step-label completed">Delivery</span>
+    </div>
+
+    <div class="progress-step">
+      <div class="step-number active">3</div>
+      <span class="step-label active">Payment</span>
+    </div>
+
+    <div class="progress-step">
+      <div class="step-number">4</div>
+      <span class="step-label">Review</span>
+    </div>
+  </div>
+
+  <div class="checkout-content">
+    <!-- Left: Payment Methods -->
+    <div>
+      <div class="payment-section">
+        <h2 class="section-title">Payment Method Options</h2>
+        <p class="section-subtitle">Pick a payment option to continue to review.</p>
+
+        <div class="payment-options">
+          <!-- Cash on Delivery -->
+          <div class="payment-option" data-method="cod">
+            <div class="payment-icon">💵</div>
+            <div class="payment-info">
+              <div class="payment-name">
+                Cash on Delivery
+                <span class="payment-badge">Default</span>
+              </div>
+              <div class="payment-desc">Pay when you receive your order.</div>
+            </div>
+            <div class="payment-radio"></div>
+          </div>
+
+          <!-- Credit/Debit Card -->
+          <div class="payment-option active" data-method="card">
+            <div class="payment-icon">💳</div>
+            <div class="payment-info">
+              <div class="payment-name">Credit / Debit Card</div>
+              <div class="payment-desc">Accepted: Visa, Mastercard, Amex.</div>
+            </div>
+            <div class="payment-radio"></div>
+          </div>
+
+          <!-- Mobile Banking -->
+          <div class="payment-option" data-method="mobile">
+            <div class="payment-icon">📱</div>
+            <div class="payment-info">
+              <div class="payment-name">Mobile Banking</div>
+              <div class="payment-desc">Supported: bKash, Nagad, Upay.</div>
+            </div>
+            <div class="payment-radio"></div>
+          </div>
+        </div>
+
+        <!-- Card Form -->
+        <div class="card-form active">
+          <div class="form-row full">
+            <div class="form-group">
+              <label class="form-label">Card Number</label>
+              <div class="form-input-wrapper">
+                <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19">
+                <span class="form-input-icon">💳</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row full">
+            <div class="form-group">
+              <label class="form-label">Cardholder Name</label>
+              <input type="text" class="form-input" placeholder="Sadia Noor Shoyeba">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Expiry Date</label>
+              <input type="text" class="form-input" placeholder="MM/YY" maxlength="5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">CVV</label>
+              <input type="text" class="form-input" placeholder="321" maxlength="4">
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-buttons">
+          <a href="/order" class="btn btn-secondary">← Back to Delivery</a>
+          <button class="btn btn-primary">Continue to Review →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <div class="summary-section">
+      <div class="summary-card">
+        <h2 class="section-title">Order Summary</h2>
+
+        <div class="order-items">
+          <% if (orders && orders.length > 0) { %>
+            <% orders.forEach(order => { %>
+              <div class="order-item">
+                <div class="item-image">🍔</div>
+                <div class="item-details">
+                  <div class="item-category"><%= order.category || 'Food' %></div>
+                  <div class="item-name"><%= order.name %></div>
+                  <div class="item-price">Rp <%= order.price.toLocaleString('id-ID') %></div>
+                </div>
+                <div class="item-qty">
+                  <button class="qty-btn">−</button>
+                  <span class="qty-display"><%= order.qty || 1 %></span>
+                  <button class="qty-btn">+</button>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p style="text-align: center; color: #999;">Tidak ada item di pesanan</p>
+          <% } %>
+        </div>
+
+        <!-- Promo Code -->
+        <div class="promo-section">
+          <input type="text" class="promo-input" placeholder="Add Promo Code">
+          <button class="promo-btn">→</button>
+        </div>
+
+        <!-- Order Total -->
+        <div class="order-total">
+          <div class="total-row">
+            <span>Subtotal</span>
+            <span>Rp 55.00</span>
+          </div>
+          <div class="total-row">
+            <span>Shipping</span>
+            <span>Rp 5.00</span>
+          </div>
+          <div class="total-row">
+            <span>Tax (5%)</span>
+            <span>Rp 5.00</span>
+          </div>
+          <div class="total-row final">
+            <span>Total</span>
+            <span style="color: var(--yellow);">Rp 65.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <div class="terms-section">
+        Welcome to our Food Order App. By accessing or using this App, you agree to be bound by these <strong>Terms and Conditions</strong>. Enjoy delicious meals! Yum!
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Payment method selection
+  const paymentOptions = document.querySelectorAll('.payment-option');
+  const cardForm = document.querySelector('.card-form');
+
+  paymentOptions.forEach(option => {
+    option.addEventListener('click', () => {
+      paymentOptions.forEach(opt => opt.classList.remove('active'));
+      option.classList.add('active');
+
+      const method = option.dataset.method;
+      if (method === 'card') {
+        cardForm.classList.add('active');
+      } else {
+        cardForm.classList.remove('active');
+      }
+    });
+  });
+
+  // Card number formatting
+  const cardInput = document.querySelector('input[placeholder="1234 5678 9012 3456"]');
+  if (cardInput) {
+    cardInput.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\s/g, '');
+      let formatted = value.match(/.{1,4}/g)?.join(' ') || value;
+      e.target.value = formatted;
+    });
+  }
+
+  // Expiry date formatting
+  const expiryInput = document.querySelector('input[placeholder="MM/YY"]');
+  if (expiryInput) {
+    expiryInput.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\D/g, '');
+      if (value.length >= 2) {
+        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+      }
+      e.target.value = value;
+    });
+  }
+</script>
+
+<%- include('partials/footer') %>

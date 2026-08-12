@@ -1,0 +1,66 @@
+<%- include('../partials/header', { title: title }) %>
+
+<style>
+  .admin-container { padding: 40px 0; background: #0A0A0A; min-height: 90vh; color: #fff; }
+  .form-card { background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 8px; padding: 32px; max-width: 600px; margin: 0 auto; }
+  .form-card h2 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: #FFD600; margin-bottom: 24px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { display: block; font-size: 12px; color: #888; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px; }
+  .form-input { width: 100%; background: #0A0A0A; border: 1px solid #2A2A2A; border-radius: 4px; padding: 12px; color: #fff; outline: none; transition: border-color 0.2s; }
+  .form-input:focus { border-color: #FFD600; }
+  .form-actions { display: flex; gap: 12px; margin-top: 32px; }
+</style>
+
+<div class="admin-container">
+  <div class="container">
+    <div class="form-card">
+      <h2><%= isEdit ? 'Edit Burger' : 'Tambah Burger Baru' %></h2>
+      
+      <form action="<%= isEdit ? '/admin/menu/edit/' + burger.id : '/admin/menu/add' %>" method="POST">
+        <div class="form-group">
+          <label class="form-label">Nama Burger</label>
+          <input type="text" name="name" class="form-input" value="<%= burger.name || '' %>" required>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div class="form-group">
+            <label class="form-label">Harga (Rp)</label>
+            <input type="number" name="price" class="form-input" value="<%= burger.price || '' %>" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kategori</label>
+            <input type="text" name="category" class="form-input" value="<%= burger.category || '' %>" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Deskripsi</label>
+          <textarea name="description" class="form-input" rows="3" required><%= burger.description || '' %></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div class="form-group">
+            <label class="form-label">Tag (misal: Best Seller)</label>
+            <input type="text" name="tag" class="form-input" value="<%= burger.tag || '' %>">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Image Path</label>
+            <input type="text" name="image" class="form-input" value="<%= burger.image || '' %>" placeholder="/images/your-burger.png">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Kalori</label>
+          <input type="number" name="calories" class="form-input" value="<%= burger.calories || '' %>">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary"><%= isEdit ? 'Simpan Perubahan' : 'Tambah Menu' %></button>
+          <a href="/admin" class="btn btn-outline" style="text-align:center">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

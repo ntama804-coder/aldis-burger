@@ -1,0 +1,122 @@
+<%- include('../partials/header', { title: title }) %>
+
+<style>
+  .admin-container { padding: 40px 0; background: #0A0A0A; min-height: 90vh; color: #fff; }
+  .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+  .admin-section { background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 8px; padding: 24px; margin-bottom: 30px; }
+  .admin-section h2 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: #FFD600; margin-bottom: 20px; }
+  
+  .table { width: 100%; border-collapse: collapse; }
+  .table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid #2A2A2A; }
+  .table th { color: #888; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+  .status-pending { background: rgba(255, 214, 0, 0.1); color: #FFD600; border: 1px solid #FFD600; }
+  .status-completed { background: rgba(76, 175, 80, 0.1); color: #4CAF50; border: 1px solid #4CAF50; }
+  
+  .menu-actions { display: flex; gap: 8px; }
+</style>
+
+<div class="admin-container">
+  <div class="container">
+    <div class="admin-header">
+      <h1>Admin <span>Panel</span></h1>
+      <div>
+        <a href="/" class="btn btn-outline btn-sm">Ke Toko</a>
+        <a href="/logout" class="btn btn-outline btn-sm" style="color: #ff4d4d;">Keluar</a>
+      </div>
+    </div>
+
+    <!-- MANAGE MENU -->
+    <div class="admin-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>Kelola Menu</h2>
+        <a href="/admin/menu/add" class="btn btn-primary btn-sm">+ Tambah Burger</a>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Gambar</th>
+              <th>Nama</th>
+              <th>Kategori</th>
+              <th>Harga</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% burgers.forEach(burger => { %>
+            <tr>
+              <td><img src="<%= burger.image %>" alt="<%= burger.name %>" style="width: 40px; height: 40px; object-fit: contain;"></td>
+              <td><strong><%= burger.name %></strong></td>
+              <td><%= burger.category %></td>
+              <td>Rp <%= burger.price.toLocaleString('id-ID') %></td>
+              <td class="menu-actions">
+                <a href="/admin/menu/edit/<%= burger.id %>" class="btn btn-outline btn-sm">Edit</a>
+                <form action="/admin/menu/delete/<%= burger.id %>" method="POST" onsubmit="return confirm('Hapus menu ini?')">
+                  <button type="submit" class="btn btn-outline btn-sm" style="color: #ff4d4d;">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="admin-section">
+      <h2>Pesanan Masuk</h2>
+      <div style="overflow-x: auto;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID Pesanan</th>
+              <th>Pelanggan</th>
+              <th>Items</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (orders.length === 0) { %>
+              <tr><td colspan="5" style="text-align: center; color: #888;">Belum ada pesanan.</td></tr>
+            <% } %>
+            <% orders.slice().reverse().forEach(order => { %>
+            <tr>
+              <td><code><%= order.orderId %></code></td>
+              <td>
+                <strong><%= order.name %></strong><br>
+                <small style="color: #888;"><%= order.phone %></small>
+              </td>
+              <td>
+                <ul style="margin: 0; padding-left: 16px; font-size: 13px;">
+                  <% order.items.forEach(item => { %>
+                    <li><%= item.qty %>x <%= item.name %></li>
+                  <% }) %>
+                </ul>
+              </td>
+              <td>
+                <span class="status-badge status-<%= order.status.toLowerCase() %>">
+                  <%= order.status %>
+                </span>
+              </td>
+              <td>
+                <form action="/admin/order/status/<%= order.orderId %>" method="POST">
+                  <select name="status" onchange="this.form.submit()" style="background: #0A0A0A; color: #fff; border: 1px solid #2A2A2A; border-radius: 4px; padding: 4px;">
+                    <option value="Pending" <%= order.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+                    <option value="Completed" <%= order.status === 'Completed' ? 'selected' : '' %>>Completed</option>
+                  </select>
+                </form>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

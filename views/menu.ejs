@@ -1,0 +1,74 @@
+<%- include('partials/header', { currentPage: 'menu' }) %>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Home</a> <span>›</span> Menu
+    </div>
+    <h1>MENU <span class="text-yellow">KAMI</span></h1>
+    <p>Pilih yang kamu mau, semua enak jaminannya 🔥</p>
+  </div>
+</section>
+
+<!-- MENU SECTION -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+
+    <!-- Filter -->
+    <div class="category-filters">
+      <% categories.forEach(cat => { %>
+      <a href="/menu<%= cat !== 'all' ? '?category=' + cat : '' %>"
+         class="filter-btn <%= activeCategory === cat ? 'active' : '' %>">
+        <%= cat === 'all' ? '🍔 Semua' : cat %>
+      </a>
+      <% }) %>
+    </div>
+
+    <!-- Grid -->
+    <% if (burgers.length === 0) { %>
+    <div style="text-align: center; padding: 80px 0;">
+      <div style="font-size: 60px; margin-bottom: 16px;">😕</div>
+      <h3 style="font-family: var(--font-display); font-size: 36px; margin-bottom: 8px;">Tidak ditemukan</h3>
+      <p style="color: var(--gray);">Tidak ada menu di kategori ini.</p>
+      <a href="/menu" class="btn btn-outline" style="margin-top: 24px;">Lihat Semua</a>
+    </div>
+    <% } else { %>
+    <div class="cards-grid">
+      <% burgers.forEach((burger, i) => { %>
+      <div class="burger-card animate-in" style="transition-delay: <%= i * 0.05 %>s">
+        <div class="card-image-wrap">
+          <img src="<%= burger.image %>" alt="<%= burger.name %>" class="burger-card-image">
+          <div class="card-tag"><%= burger.tag %></div>
+        </div>
+        <div class="card-body">
+          <div class="card-category"><%= burger.category %></div>
+          <h3 class="card-name"><%= burger.name %></h3>
+          <p class="card-desc"><%= burger.description %></p>
+          <div class="card-meta">
+            <div>
+              <div class="card-price">Rp <%= burger.price.toLocaleString('id-ID') %></div>
+              <div class="card-calories"><%= burger.calories %> kalori</div>
+            </div>
+            <button class="card-add-btn"
+              data-id="<%= burger.id %>"
+              data-name="<%= burger.name %>"
+              data-price="<%= burger.price %>"
+              data-image="<%= burger.image %>"
+              title="Tambah ke keranjang">
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+
+    <div style="text-align: center; margin-top: 60px;" class="animate-in">
+      <a href="/order" class="btn btn-primary btn-lg">Lanjut Order</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

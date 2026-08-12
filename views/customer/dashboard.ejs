@@ -1,0 +1,97 @@
+<%- include('../partials/header', { currentPage: 'dashboard' }) %>
+
+<style>
+  .dashboard-container { padding: 40px 0; background: #0A0A0A; min-height: 90vh; color: #fff; }
+  .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+  .dashboard-section { background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 8px; padding: 24px; margin-bottom: 30px; }
+  .dashboard-section h2 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: #FFD600; margin-bottom: 20px; }
+  
+  .table { width: 100%; border-collapse: collapse; }
+  .table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid #2A2A2A; }
+  .table th { color: #888; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  
+  .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+  .status-pending { background: rgba(255, 214, 0, 0.1); color: #FFD600; border: 1px solid #FFD600; }
+  .status-completed { background: rgba(76, 175, 80, 0.1); color: #4CAF50; border: 1px solid #4CAF50; }
+  
+  .user-info { background: #0A0A0A; border-left: 4px solid #FFD600; padding: 16px; margin-bottom: 20px; border-radius: 4px; }
+  .user-info strong { color: #FFD600; }
+  .user-info p { margin: 4px 0; font-size: 14px; }
+  
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+</style>
+
+<div class="dashboard-container">
+  <div class="container">
+    <div class="dashboard-header">
+      <h1>Dashboard <span style="color: #FFD600;"><%= user.username %></span></h1>
+      <div>
+        <a href="/" class="btn btn-outline btn-sm">Ke Toko</a>
+        <a href="/logout" class="btn btn-outline btn-sm" style="color: #ff4d4d;">Keluar</a>
+      </div>
+    </div>
+
+    <!-- USER INFO -->
+    <div class="dashboard-section">
+      <h2>Informasi Akun</h2>
+      <div class="user-info">
+        <p><strong>Username:</strong> <%= user.username %></p>
+        <p><strong>Alamat Pengiriman:</strong> <%= (user.address && user.address.trim()) ? user.address : 'Belum diisi - akan tersimpan saat membuat pesanan' %></p>
+      </div>
+      <p style="color: #888; font-size: 13px;">💡 Alamat Anda akan otomatis tersimpan ketika membuat pesanan.</p>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="dashboard-section">
+      <h2>Pesanan Saya</h2>
+      <% if (userOrders.length === 0) { %>
+        <p style="color: #888; text-align: center; padding: 40px; font-size: 14px;">
+          Belum ada pesanan. <a href="/order" style="color: #FFD600; text-decoration: underline;">Buat pesanan sekarang</a>
+        </p>
+      <% } else { %>
+      <div style="overflow-x: auto;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID Pesanan</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Tanggal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% userOrders.slice().reverse().forEach(order => { %>
+            <tr>
+              <td><code><%= order.orderId %></code></td>
+              <td>
+                <ul style="margin: 0; padding-left: 16px; font-size: 13px;">
+                  <% order.items.forEach(item => { %>
+                    <li><%= item.qty %>x <%= item.name %></li>
+                  <% }) %>
+                </ul>
+              </td>
+              <td>Rp <%= order.total ? order.total.toLocaleString('id-ID') : 'N/A' %></td>
+              <td>
+                <span class="status-badge status-<%= order.status.toLowerCase() %>">
+                  <%= order.status %>
+                </span>
+              </td>
+              <td style="font-size: 13px; color: #888;">
+                <%= new Date(order.createdAt).toLocaleDateString('id-ID') %>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="dashboard-section">
+      <a href="/order" class="btn btn-primary">🍔 Buat Pesanan Baru</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
